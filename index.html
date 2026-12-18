@@ -92,7 +92,7 @@ svg.graph{width:min(100%,380px);height:auto;background:var(--card2);border-radiu
 @keyframes draw{to{stroke-dashoffset:0}}
 .gp{fill:var(--gold);stroke:var(--bg);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pop .45s cubic-bezier(.3,1.6,.5,1) backwards}
 @keyframes pop{from{transform:scale(0)}}
-.gs{fill:var(--sky);opacity:0;animation:fadeS .8s .9s forwards}@keyframes fadeS{to{opacity:.2}}
+.gs{fill:var(--gold);opacity:0;animation:fadeS .8s .9s forwards}@keyframes fadeS{to{opacity:.38}}
 .tbl{overflow-x:auto;width:100%}
 table{border-collapse:separate;border-spacing:0;margin:0 auto;font-variant-numeric:tabular-nums;background:var(--card2);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 th,td{padding:10px 14px;text-align:center;border-bottom:1px solid var(--line)}
@@ -121,7 +121,9 @@ tr:last-child>*{border-bottom:0}td.q{color:var(--gold2);font:900 18px var(--disp
 .pad button:active{transform:scale(.93);background:color-mix(in oklab,var(--sky) 25%,transparent)}
 .pad .go{grid-column:span 2;background:var(--gold);color:#2c2000;border:0;font-size:17px;box-shadow:0 5px 0 #B58A00}
 .pad .go:active{box-shadow:0 1px 0 #B58A00}
-@media (pointer:fine) and (min-width:600px){.pad{grid-template-columns:repeat(8,1fr)}.pad button{min-height:46px;font-size:17px}}
+@media (pointer:fine){.pad button:not(.go){display:none}.pad{grid-template-columns:1fr}.pad .go{grid-column:auto;min-height:56px}}
+@media (min-width:1000px){main{max-width:1180px;padding-inline:28px}#card{padding:26px 28px}.qa{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.qtext{font-size:24px}.ql .vis{justify-content:flex-start}svg.graph{width:min(100%,460px)}.qr{position:sticky;top:110px}#start{grid-template-columns:1fr 1fr;align-items:center;column-gap:36px;min-height:calc(100vh - 80px);align-content:center}#start .hero{grid-row:span 4}.top{padding:10px 16px}}
 .foot{display:flex;gap:10px;margin-top:14px}
 .foot .btn{flex:1;min-height:50px;font-size:15px}
 .hint{font-size:13px;color:var(--muted);margin:8px 2px 0}
@@ -403,12 +405,12 @@ function renderTop(){
 }
 function renderCard(dir){
   const q=Q[st.cur],rec=st.answers[q.id],c=$("card"),lock=!!rec;
-  let h=`<div class="meta"><span class="chip">${q.m} · ${esc(MODS[q.m])}</span><span class="chip g">${esc(q.s)}</span><span class="qn">${st.cur+1}/${Q.length}</span></div><p class="qtext">${q.text}</p>${visHTML(q,q.id)}`;
+  let h=`<div class="meta"><span class="chip">${q.m} · ${esc(MODS[q.m])}</span><span class="chip g">${esc(q.s)}</span><span class="qn">${st.cur+1}/${Q.length}</span></div><div class="qa"><div class="ql"><p class="qtext">${q.text}</p>${visHTML(q,q.id)}</div><div class="qr">`;
   if(q.type==="mc"){h+=`<div class="opts${lock?" locked":""}" id="opts">${st.order[q.id].map((oi,k)=>{let cl="";if(lock&&rec.idx===oi)cl=rec.right?" ok":" no";return`<button class="opt${cl}" type="button" data-i="${oi}"><span class="k">${"ABCD"[k]}</span><span>${esc(q.opts[oi])}</span></button>`;}).join("")}</div>`;}
   else{h+=`<form id="nf" autocomplete="off"><div class="numrow${lock?(rec.right?" ok":" no"):""}"><label>${q.pre?`<span class="pre">${esc(q.pre)}</span>`:""}<input id="num" ${coarse?'readonly inputmode="none"':'inputmode="decimal"'} placeholder="ответ" value="${lock?esc(rec.given):""}" ${lock?"disabled":""} aria-label="Ответ">${q.unit?`<span class="unit">${esc(q.unit)}</span>`:""}</label></div>`;
-    if(!lock)h+=`<div class="pad" id="pad">${["7","8","9","⌫","4","5","6","−","1","2","3","/","0",".",""].map(k=>k===""?`<button class="go" type="submit">Ответить</button>`:`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"стереть":k}">${k}</button>`).join("")}</div><p class="hint">Можно дробью: 5/2. Минус — кнопка «−».</p>`;
+    if(!lock)h+=`<div class="pad" id="pad">${["7","8","9","⌫","4","5","6","−","1","2","3","/","0",".",""].map(k=>k===""?`<button class="go" type="submit">Ответить</button>`:`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"стереть":k}">${k}</button>`).join("")}</div><p class="hint">Можно дробью: 5/2. Минус: «-» на клавиатуре.</p>`;
     h+=`</form>`;}
-  h+=`<div class="foot"><button class="btn alt" id="prevBtn" type="button" ${st.cur===0?"disabled":""}>Назад</button><button class="btn alt" id="nextBtn" type="button">${lock?"Дальше":"Пропустить"}</button></div>`;
+  h+=`<div class="foot"><button class="btn alt" id="prevBtn" type="button" ${st.cur===0?"disabled":""}>Назад</button><button class="btn alt" id="nextBtn" type="button">${lock?"Дальше":"Пропустить"}</button></div>${coarse?"":`<p class="hint">Клавиши: ${q.type==="mc"?"1–4 выбрать ответ":"цифры и Enter"} · ← → листать</p>`}</div></div>`;
   c.innerHTML=h;
   if(!reduce&&dir)c.animate([{transform:`translateX(${dir*60}px)`,opacity:0},{transform:"none",opacity:1}],{duration:380,easing:"cubic-bezier(.2,.8,.2,1)"});
   const items=[...c.querySelectorAll(".opt,.numrow,.pad")];
@@ -512,7 +514,7 @@ $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")$("sheet").hidd
 let subArm=false;$("submitBtn").onclick=()=>{const left=Q.length-answered();if(left&&!subArm){subArm=true;$("submitBtn").textContent="Точно сдать? Ещё раз";setTimeout(()=>{subArm=false;renderGrid();},2500);return;}finish();};
 document.addEventListener("keydown",e=>{
   if($("react").classList.contains("on")){if(e.key==="Enter"||e.key===" "||e.key==="Escape"){e.preventDefault();hideReact();}return;}
-  if($("exam").hidden||!$("sheet").hidden||e.target.tagName==="INPUT")return;const q=Q[st.cur];
+  if($("exam").hidden||!$("sheet").hidden)return;if(e.key==="ArrowRight"&&(e.target.tagName!=="INPUT"||!e.target.value)){goNext();return;}if(e.key==="ArrowLeft"&&(e.target.tagName!=="INPUT"||!e.target.value)){go(st.cur-1,-1);return;}if(e.target.tagName==="INPUT")return;const q=Q[st.cur];
   if(q.type==="mc"&&/^[1-4a-dA-D]$/.test(e.key)){const k=/\d/.test(e.key)?+e.key-1:"abcd".indexOf(e.key.toLowerCase());const b=document.querySelectorAll(".opt")[k];if(b)b.click();}});
 setInterval(()=>{if(st&&!$("exam").hidden&&!st.finished)$("timer").textContent=fmt(elapsed());},1000);
 document.addEventListener("visibilitychange",()=>{if(!st||st.finished||$("exam").hidden)return;if(document.hidden){st.elapsed=elapsed();st.resumedAt=null;persist();}else{st.resumedAt=Date.now();persist();}});
